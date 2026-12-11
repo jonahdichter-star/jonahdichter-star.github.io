@@ -485,7 +485,7 @@
 .hero-callout::after{content:'';position:absolute;bottom:-5px;left:10px;width:8px;height:8px;background:var(--callout-bg);border-right:1px solid var(--border-strong);border-bottom:1px solid var(--border-strong);transform:rotate(45deg)}
 
 /* photo hero: element box = image box, so hits, shatter tiles and the broken swap line up */
-#heroImg{width:auto;height:auto;max-width:100%;object-fit:fill}
+#heroImg{width:auto;height:auto;max-width:100%;object-fit:contain}
 
 /* Plaster only: header as three columns so the nav sits at true center */
 @media (min-width:768px){
@@ -1734,9 +1734,14 @@
           clickTarget = 1.5; kickCursor();
           setTimeout(function () { clickTarget = 1; kickCursor(); }, 120);
         });
-        document.querySelectorAll('a, button').forEach(function (el) {
-          el.addEventListener('mouseenter', function () { ring.style.width = '56px'; ring.style.height = '56px'; });
-          el.addEventListener('mouseleave', function () { ring.style.width = '36px'; ring.style.height = '36px'; });
+        var RING_TARGETS = 'a, button, .project-card, .tile-card';
+        function ringTarget(node) { return node && node.closest ? node.closest(RING_TARGETS) : null; }
+        document.addEventListener('mouseover', function (e) {
+          if (ringTarget(e.target)) { ring.style.width = '56px'; ring.style.height = '56px'; }
+        });
+        document.addEventListener('mouseout', function (e) {
+          if (!ringTarget(e.target) || ringTarget(e.relatedTarget)) return;
+          ring.style.width = '36px'; ring.style.height = '36px';
         });
         window.addEventListener('touchstart', function onFirstTouch() {
           disableCursor();
@@ -2288,12 +2293,12 @@
           heroImgRef.classList.remove('broken');
           heroImgRef.style.opacity = '1';
 
-          var dying = heroCalloutEl;
           heroCalloutEl = null;
-          if (dying) {
+          document.querySelectorAll('.hero-callout').forEach(function (dying) {
+            dying._dying = true;
             dying.classList.remove('visible');
             setTimeout(function () { if (dying.parentNode) dying.remove(); }, 400);
-          }
+          });
           clearTimeout(heroStartTimeout);
           heroStartTimeout = setTimeout(startCycle, 2000);
         }
