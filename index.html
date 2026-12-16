@@ -558,12 +558,9 @@
             </p>
           </div>
 
-          <div class="pt-6 flex items-center gap-8">
+          <div class="pt-6 flex items-center justify-between gap-4">
             <a href="#work" class="font-label text-[11px] uppercase tracking-[0.12em] text-ink underline underline-offset-4 decoration-[var(--border-strong)] hover:decoration-[var(--accent)] transition-colors">
               View Work →
-            </a>
-            <a href="installf26/" class="font-label text-[11px] uppercase tracking-[0.12em] text-ink underline underline-offset-4 decoration-[var(--border-strong)] hover:decoration-[var(--accent)] transition-colors">
-              View Installation →
             </a>
           </div>
         </div>
@@ -988,6 +985,13 @@
           <span id="lbTitleBar" class="font-sans-ui font-medium text-[14px] text-ink truncate"></span>
         </div>
         <div class="flex items-center gap-3 shrink-0">
+          <a
+            id="lbWalk"
+            href="#"
+            class="hidden font-label text-[11px] uppercase tracking-[0.12em] px-3 py-1.5 hairline-all text-ink hover:border-[var(--accent)] hover:text-accent transition-colors"
+          >
+            [ walk through ]
+          </a>
           <button
             type="button"
             id="lbMobileStmtBtn"
@@ -1144,6 +1148,7 @@
           num: '01',
           title: 'Cradles',
           year: '2026',
+          walk: 'installf26/',
           statement: 'The pallet is porcelain, not wood painted white: it is clay, the same material as the brick it carries. Pallets are built to carry bricks, and nobody looks at them. This one was made and fired, and its slats warped the way clay does. It cradles a single brick. Across the room, red glazed brick has collapsed onto char, bent past what it was made to hold. That one needed the cradle.\n\nThe final installation kept that pallet, leaning now, and filled the room around it. A second porcelain pallet, its slats warped and glazed in different colors, carries two porcelain bricks. Cast bricks in a copper glaze sit on a real wooden pallet, green where the glaze oxidized and red where a flash of reduction caught it. A panel of glazed porcelain slats hangs on the wall beside three loose ones, and the collapsed red brick stays on the floor in pieces.\n\nBricks and computer chips both start as silica, one at the purity of a ceramics studio and the other at the purity of a fab, and that difference in purity and scale decides what the same labor is worth. The pallet is the part of that chain nobody keeps, the unit that moves the unit. The tile on the wall comes from Ontological Dispute.',
           images: [
             { group: 'Final installation', src: 'web/cradles/final-3.jpg',  caption: 'Installation view' },
@@ -1171,6 +1176,7 @@
           num: '02',
           title: 'Days',
           year: '2026',
+          walk: 'installs26/',
           statement: 'Am I afraid of dying? Probably. Bricks are, among other things, an answer to that. Each one out of the kiln is evidence that a day happened: I arrived, followed my process, and stayed in the studio until the cast was ready to open. The making is machinic, and the machine is me, running a production cycle set by time and sequence that copies industrial labor by hand. The stacks are an accumulation of days, and eventually they raise an arithmetic question: why does my existence not add up to more than five?\n\nThe baseball indexes leisure where the brick indexes labor, made by the same hand with a different gesture. A bucket of them sits in the installation, an inventory of their own: objects as common as the brick that stay outside its ontological field. The baseballs are where this work is going. They ask something the bricks haven\'t answered yet.',
           images: [
             { src: 'web/final-install/final-install-21.jpg', caption: 'Hallway, looking in' },
@@ -1455,6 +1461,8 @@
         currentSeries = s;
 
         lbTitleBar.textContent = s.title;
+        var lbWalk = document.getElementById('lbWalk');
+        if (s.walk) { lbWalk.href = s.walk; lbWalk.classList.remove('hidden'); } else { lbWalk.classList.add('hidden'); }
         lbMeta.textContent = s.year;
         lbTitle.textContent = s.title;
         lbStatementText.textContent = s.statement || '';

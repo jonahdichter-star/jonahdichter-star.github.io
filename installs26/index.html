@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Days · Jonah Dichter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#121110;--ink:#ece8e1;--muted:#a9a398;--plaster:#f2f0eb;--pink:#171615;--pmuted:#5c5852;--hair:#d2cec6;--cobalt:#2f4f86}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--plaster);color:var(--ink);font:16px/1.5 Inter,Arial,sans-serif;overflow:hidden;user-select:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#amb{position:fixed;inset:-6%;width:112%;height:112%;filter:blur(60px) brightness(1.3) saturate(.5);opacity:0;transition:opacity 1.2s}
+#amb.on{opacity:0}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#vwrap{position:relative;height:100vh;aspect-ratio:4/3;max-width:none;transition:transform 900ms cubic-bezier(.22,1,.36,1);cursor:pointer}
+#vwrap{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,0.000) 0.00%,rgba(0,0,0,0.005) 2.17%,rgba(0,0,0,0.035) 4.33%,rgba(0,0,0,0.104) 6.50%,rgba(0,0,0,0.210) 8.67%,rgba(0,0,0,0.347) 10.83%,rgba(0,0,0,0.500) 13.00%,rgba(0,0,0,0.653) 15.17%,rgba(0,0,0,0.790) 17.33%,rgba(0,0,0,0.896) 19.50%,rgba(0,0,0,0.965) 21.67%,rgba(0,0,0,0.995) 23.83%,rgba(0,0,0,1.000) 26.00%,rgba(0,0,0,1.000) 74.00%,rgba(0,0,0,0.995) 76.17%,rgba(0,0,0,0.965) 78.33%,rgba(0,0,0,0.896) 80.50%,rgba(0,0,0,0.790) 82.67%,rgba(0,0,0,0.653) 84.83%,rgba(0,0,0,0.500) 87.00%,rgba(0,0,0,0.347) 89.17%,rgba(0,0,0,0.210) 91.33%,rgba(0,0,0,0.104) 93.50%,rgba(0,0,0,0.035) 95.67%,rgba(0,0,0,0.005) 97.83%,rgba(0,0,0,0.000) 100.00%);mask-image:linear-gradient(90deg,rgba(0,0,0,0.000) 0.00%,rgba(0,0,0,0.005) 2.17%,rgba(0,0,0,0.035) 4.33%,rgba(0,0,0,0.104) 6.50%,rgba(0,0,0,0.210) 8.67%,rgba(0,0,0,0.347) 10.83%,rgba(0,0,0,0.500) 13.00%,rgba(0,0,0,0.653) 15.17%,rgba(0,0,0,0.790) 17.33%,rgba(0,0,0,0.896) 19.50%,rgba(0,0,0,0.965) 21.67%,rgba(0,0,0,0.995) 23.83%,rgba(0,0,0,1.000) 26.00%,rgba(0,0,0,1.000) 74.00%,rgba(0,0,0,0.995) 76.17%,rgba(0,0,0,0.965) 78.33%,rgba(0,0,0,0.896) 80.50%,rgba(0,0,0,0.790) 82.67%,rgba(0,0,0,0.653) 84.83%,rgba(0,0,0,0.500) 87.00%,rgba(0,0,0,0.347) 89.17%,rgba(0,0,0,0.210) 91.33%,rgba(0,0,0,0.104) 93.50%,rgba(0,0,0,0.035) 95.67%,rgba(0,0,0,0.005) 97.83%,rgba(0,0,0,0.000) 100.00%)}
+#v{width:100%;height:100%;object-fit:cover;object-position:50% 55%;display:block;background:#000}
+body.at #vwrap{transform:translateX(-23vw)}
+#paused{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);background:rgba(18,17,16,.78);color:var(--ink);font-size:14px;padding:8px 16px;border-radius:999px;opacity:0;transition:opacity .3s;white-space:nowrap;pointer-events:none}
+body.held #paused{opacity:1}
+</style>
+<canvas id="amb"></canvas>
+<div id="stage"><div id="vwrap"><video id="v" poster="poster.jpg" muted playsinline preload="auto"></video><div id="paused">Paused · → to keep walking</div></div></div>
+
+<style>
+#panel{position:fixed;top:0;right:0;height:100vh;width:46vw;background:var(--plaster);color:var(--pink);display:flex;flex-direction:column;transform:translateX(102%);transition:transform 800ms cubic-bezier(.22,1,.36,1)}
+body.at #panel{transform:none}
+.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--pmuted)}
+#ptop{height:56px;flex:none;padding:0 28px;border-bottom:1px solid var(--hair);display:flex;align-items:center;justify-content:space-between;gap:12px}
+#ptop .nm{font-size:14px;font-weight:500;color:var(--pink)}
+.hb{font:inherit;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--pink);background:none;border:1px solid var(--hair);border-radius:0;padding:7px 12px;cursor:pointer}
+.hb:hover,.hb:focus-visible{border-color:var(--cobalt);color:var(--cobalt);outline:none}
+#pscroll{flex:1;overflow-y:auto;padding:32px 28px 40px}
+#pmeta{margin:0 0 10px}
+#pt{font-size:26px;font-weight:500;letter-spacing:-.025em;line-height:1.15;margin:0 0 12px}
+#ps{font-family:Newsreader,Georgia,serif;font-size:17px;line-height:1.65;color:rgba(23,22,21,.9);margin:0 0 28px;max-width:52ch}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+#grid button{display:block;padding:0;border:0;background:var(--surface,#e8e5df);cursor:zoom-in;aspect-ratio:4/5;overflow:hidden}
+#grid button img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+#grid button:hover img{transform:scale(1.02)}
+#grid button:focus-visible{outline:1px solid var(--cobalt);outline-offset:3px}
+#fs{position:absolute;inset:56px 0 0;background:var(--plaster);display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .3s}
+#fs.on{opacity:1;pointer-events:auto}
+#fsimg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:24px 28px;cursor:pointer}
+#fsimg img{max-width:100%;max-height:100%;object-fit:contain}
+#fsbar{height:52px;flex:none;border-top:1px solid var(--hair);padding:0 28px;display:flex;align-items:center;justify-content:space-between}
+</style>
+<aside id="panel" aria-live="polite">
+ <div id="ptop"><span class="nm" id="where"></span><button class="hb" id="cont">[ → keep walking ]</button></div>
+ <div id="pscroll">
+  <p class="lbl" id="pmeta"></p>
+  <h2 id="pt"></h2>
+  <p id="ps"></p>
+  <div id="grid"></div>
+ </div>
+ <div id="fs"><div id="fsimg"><img id="fi" alt=""></div><div id="fsbar"><button class="hb" id="fsback">← Grid</button><span class="lbl" id="fcount"></span><span class="lbl">↑ ↓ photos</span></div></div>
+</aside>
+
+<style>
+#load{position:fixed;inset:0;z-index:50;background:var(--plaster);color:var(--pink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;transition:opacity .8s}
+#load.done{opacity:0;pointer-events:none}
+#wall{display:flex;flex-direction:column-reverse;gap:5px}
+.row{display:flex;gap:5px}
+.bk{width:96px;height:36px;border-radius:2px;background:#9c4a36 center/cover;box-shadow:0 1px 2px rgba(0,0,0,.18);opacity:0;transform:translateY(-14px);transition:opacity .35s,transform .45s cubic-bezier(.22,1,.36,1)}
+.bk.in{opacity:1;transform:none}
+.row.off .bk:first-child,.row.off .bk:last-child{width:45.5px}
+#lp{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--pmuted);font-variant-numeric:tabular-nums}
+</style>
+<style>
+#home{position:fixed;top:20px;left:24px;z-index:40;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--pink);text-decoration:none;border:1px solid var(--hair);background:rgba(242,240,235,.85);padding:7px 12px}
+#home:hover,#home:focus-visible{border-color:var(--cobalt);color:var(--cobalt);outline:none}
+</style>
+<a id="home" href="/">← Jonah Dichter</a>
+<div id="load"><div id="wall"></div><p id="lp">Loading the room</p></div>
+<style>
+#intro{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 8vw;background:linear-gradient(90deg,rgba(18,17,16,.93) 0%,rgba(18,17,16,.72) 45%,rgba(18,17,16,.1) 100%);transition:opacity 900ms;cursor:pointer}
+#intro.gone{opacity:0;pointer-events:none}
+#intro .who{font-size:15px;font-weight:500;margin:0 0 16px}
+#intro h1{font-size:clamp(56px,9vw,140px);font-weight:500;letter-spacing:-.03em;line-height:1;margin:0}
+#intro .sub{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:16px 0 48px}
+#intro .go{font-size:16px;margin:0;display:flex;gap:10px;align-items:center}
+kbd{font:inherit;border:1px solid #3a3632;border-radius:6px;padding:2px 9px}
+#end{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(18,17,16,.84);opacity:0;pointer-events:none;transition:opacity 900ms;text-align:center}
+#end.show{opacity:1;pointer-events:auto}
+#end h1{font-size:clamp(48px,7vw,104px);font-weight:500;letter-spacing:-.03em;margin:0}
+#end p{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:12px 0 32px}
+.ghost{font:inherit;color:var(--ink);background:transparent;border:1px solid #3a3632;border-radius:999px;padding:10px 20px;min-height:44px;cursor:pointer}
+.ghost:hover,.ghost:focus-visible{border-color:var(--ink);outline:none}
+#bar{position:fixed;left:0;bottom:0;width:100vw;height:56px;display:flex;align-items:center;gap:20px;padding:0 24px;opacity:.75;transition:opacity .3s,width 800ms cubic-bezier(.2,.7,.2,1)}
+body.at #bar{width:52vw}
+#bar:hover{opacity:1}
+#track{position:relative;flex:1;height:2px;background:var(--hair)}
+#fill{position:absolute;left:0;top:0;height:2px;background:var(--pink);width:0}
+.dot{position:absolute;top:-4px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--plaster);border:1px solid var(--pmuted)}
+.dot.past{background:var(--pink);border-color:var(--pink)}
+#hint{font-size:13px;color:var(--pmuted);white-space:nowrap}
+#snd{padding:6px 14px;min-height:36px;font-size:13px;color:var(--pink);border-color:var(--hair)}
+@media (max-aspect-ratio:1/1){
+ #vwrap{width:100vw;aspect-ratio:auto;-webkit-mask-image:none;mask-image:none}
+ body.at #vwrap{transform:none}
+ #panel{top:auto;bottom:0;height:62vh;width:100vw;transform:translateY(102%);padding:18px}
+ body.at #bar{width:100vw;opacity:0}
+ #hint,#prow .k{display:none}
+}
+</style>
+<div id="intro">
+ <p class="who">Jonah Dichter</p>
+ <h1>Days</h1>
+ <p class="sub">Final installation, spring 2026</p>
+ <p class="go"><kbd>→</kbd> or scroll to walk in</p>
+</div>
+<div id="end">
+ <h1>Days</h1>
+ <p>Spring 2026</p>
+ <button class="ghost" id="again">Walk through again</button>
+</div>
+<div id="bar"><div id="track"><div id="fill"></div></div><span id="hint">→ walk · space pause · ← back</span><button class="ghost" id="snd">Sound off</button></div>
+
+<script>
+{
+const S=[
+ {t:0},
+ {t:4.67,h:'Hallway, looking in',p:'The stacks on plinths down the hallway.',g:['fi21','fi7']},
+ {t:19.2,h:'Bucket on cast bricks',p:'The baseball indexes leisure where the brick indexes labor.',g:['fp27','fi1','fp30','fp33','fp34','fp36','fp38']},
+ {t:28.53,h:'Stacks',p:'Each brick out of the kiln is evidence that a day happened.',g:['fs42','fs39','fs46','fs49','fs52','fs55']},
+ {t:35.1,h:'Stack, close-up',p:'Glaze run over cast edges.',g:['fi5','fs39']},
+ {t:43.83,h:'Arrangement of five stacks',p:'Why does my existence not add up to more than five?',g:['fi7','fs65']},
+ {t:55.57,h:'Readymade stack on tile',p:'',g:['fi11','fs59']},
+ {t:62.77,h:'Hand-formed bricks, laid flat',p:'',g:['fi12','fp3','fp6','fp15']},
+ {t:81.67,h:'Collapsed stack',p:'',g:['fi15','fp1','fp18','fp21','fp25']},
+ {t:93.73,h:'Wall',p:'Bricks hung on the wall.',g:['fi20','fp10','fp7','fp17','fp19']},
+ {t:113.1,h:'Remainder',p:'',g:['fi16','fi20']},
+ {t:135.9,end:true}
+];
+const $=id=>document.getElementById(id);
+const v=$('v'),amb=$('amb'),ctx=amb.getContext('2d'),intro=$('intro'),end=$('end'),fill=$('fill'),track=$('track'),snd=$('snd');
+const pt=$('pt'),ps=$('ps'),where=$('where');
+const DUR=136;
+const F=[[0,.5],[4.5,.5],[9,.62],[12,.66],[14,.5],[19,.5],[24,.5],[26,.6],[28,.6],[31,.5],[35,.45],[40,.5],[44,.5],[50,.5],[55,.45],[60,.55],[62,.55],[66,.55],[75,.55],[81,.58],[86,.5],[93,.45],[100,.45],[108,.68],[114,.7],[124,.68],[127,.5],[136,.5]];
+const B=document.body,stops=S.filter(s=>s.h);
+let i=0,target=null,walking=false,held=false,gi=0;
+const dots=stops.map(s=>{const d=document.createElement('div');d.className='dot';d.style.left=(s.t/DUR*100)+'%';track.appendChild(d);return d});
+function marks(){dots.forEach((d,k)=>d.classList.toggle('past',stops[k].t<=S[i].t))}
+function pre(s){if(s&&s.g)s.g.forEach(n=>{const im=new Image();im.src='g/'+n+'.jpg'})}
+pre(S[1]);
+const grid=$('grid'),fs=$('fs'),fi=$('fi'),fcount=$('fcount');
+function pic(k){
+ const s=S[i];if(!s.g)return;
+ gi=(k+s.g.length)%s.g.length;
+ fi.src='g/'+s.g[gi]+'.jpg';fi.alt=s.h+', photo '+(gi+1);
+ fcount.textContent=(gi+1)+' / '+s.g.length;fs.classList.add('on');
+}
+function grid0(){fs.classList.remove('on')}
+function open(){
+ const s=S[i],n=stops.indexOf(s)+1;
+ where.textContent='Days · '+s.h;
+ $('pmeta').textContent='Stop '+n+' of '+stops.length+' · '+s.g.length+' photos';
+ pt.textContent=s.h;ps.textContent=s.p;
+ grid.innerHTML=s.g.map((n,j)=>'<button aria-label="Open photo '+(j+1)+'"><img src="g/'+n+'.jpg" alt="" loading="lazy"></button>').join('');
+ [...grid.children].forEach((b,j)=>b.addEventListener('click',e=>{e.stopPropagation();pic(j)}));
+ grid0();$('pscroll').scrollTop=0;gi=-1;B.classList.add('at');pre(S[i+1]);
+}
+function close(){B.classList.remove('at')}
+function arrive(){
+ v.pause();if(Math.abs(v.currentTime-S[i].t)>.15)v.currentTime=S[i].t;
+ target=null;walking=false;held=false;B.classList.remove('held');marks();
+ if(S[i].end){end.classList.add('show');close();return}
+ open();
+}
+function go(){const p=v.play();if(p)p.catch(()=>{walking=false})}
+function next(){
+ if(!intro.classList.contains('gone')){intro.classList.add('gone');amb.classList.add('on')}
+ if(held){held=false;B.classList.remove('held');go();return}
+ if(walking){arrive();return}
+ if(i>=S.length-1)return;
+ i++;walking=true;target=S[i].t;
+ const was=B.classList.contains('at');close();
+ setTimeout(go,was?450:0);
+}
+function hold(){
+ if(walking&&!held){held=true;v.pause();B.classList.add('held')}
+ else if(held)next();
+ else next();
+}
+function prev(){
+ end.classList.remove('show');held=false;B.classList.remove('held');
+ v.pause();walking=false;target=null;i--;
+ if(i<=0){i=0;v.currentTime=0;close();intro.classList.remove('gone');marks();return}
+ v.currentTime=S[i].t;marks();close();setTimeout(open,250);
+}
+function restart(){end.classList.remove('show');i=0;v.currentTime=0;marks();next()}
+function loop(){
+ if(target!==null&&!held&&(v.currentTime>=target-0.04||v.ended))arrive();
+ fill.style.width=(v.currentTime/DUR*100)+'%';
+ const ft=v.currentTime;let a=F[0],b=F[F.length-1];for(let k=0;k<F.length-1;k++)if(ft>=F[k][0]&&ft<=F[k+1][0]){a=F[k];b=F[k+1];break}
+ let u=b[0]>a[0]?(ft-a[0])/(b[0]-a[0]):0;u=Math.min(1,Math.max(0,u));u=u*u*(3-2*u);
+ const fy=a[1]+(b[1]-a[1])*u;v.style.objectPosition='50% '+(fy*100).toFixed(2)+'%';
+ if(v.readyState>=2){amb.width=96;amb.height=54;const sw=v.videoWidth,sh=sw*54/96;ctx.drawImage(v,0,(v.videoHeight-sh)/2,sw,sh,0,0,96,54)}
+ requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+const wall=$('wall'),lp=$('lp'),bricks=[],BK=[3,10,20,7,13,1,19,9,4,14,21,2,16,8,11,22,12,6];
+[0,1,2,3].forEach(r=>{const row=document.createElement('div');row.className='row'+(r%2?' off':'');const n=r%2?5:4;for(let k=0;k<n;k++){const d=document.createElement('div');d.className='bk';d.style.backgroundImage='url(bk/'+BK[bricks.length%BK.length]+'.jpg)';row.appendChild(d);bricks.push(d)}wall.appendChild(row)});
+function lay(f){const n=Math.round(f*bricks.length);bricks.forEach((d,k)=>d.classList.toggle('in',k<n))}
+const T0=performance.now();let dl=0,loaded=false,shown=0;
+function lay(f){const n=Math.round(f*bricks.length);bricks.forEach((d,k)=>d.classList.toggle('in',k<n))}
+(function tick(){const t=Math.min(1,(performance.now()-T0)/5000);const f=Math.min(loaded?1:dl,t);lay(f);
+ if(f>=1&&loaded){lp.textContent='Ready';setTimeout(()=>$('load').classList.add('done'),600);return}
+ requestAnimationFrame(tick)})();
+function ready(){loaded=true}
+(async()=>{
+ const fake=()=>{let k=0;return setInterval(()=>{k=Math.min(k+.03,.92);dl=k},150)};
+ const viaSrc=()=>{const t=fake();const on=()=>{clearInterval(t);ready()};v.preload='auto';v.src='walkthrough.mp4';v.load();
+  v.addEventListener('loadedmetadata',on,{once:true});v.addEventListener('error',on,{once:true});setTimeout(on,9000)};
+ if(matchMedia('(pointer:coarse)').matches){viaSrc();return}
+ try{
+  const r=await fetch('walkthrough.mp4');const total=+r.headers.get('Content-Length')||0;
+  if(!r.body||!total)throw 0;
+  const rd=r.body.getReader(),parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;dl=got/total*.98;lp.textContent='Loading the room · '+Math.round(got/total*100)+'%'}
+  v.src=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}));ready();
+ }catch(e){viaSrc()}
+})();
+setTimeout(()=>ready(),25000);
+addEventListener('keydown',e=>{
+ const k=e.key,at=B.classList.contains('at');
+ if(k===' '){e.preventDefault();at?next():hold()}
+ else if(['ArrowRight','PageDown','Enter'].includes(k)){e.preventDefault();next()}
+ else if(['ArrowLeft','PageUp','Backspace'].includes(k)){e.preventDefault();prev()}
+ else if(k==='ArrowDown'||k==='.'){e.preventDefault();at?pic(gi+1):next()}
+ else if(k==='Escape'){grid0()}
+ else if(k==='ArrowUp'||k===','){e.preventDefault();at?pic(gi-1):prev()}
+ else if(k==='m'||k==='M')toggle();
+});
+let acc=0,lock=0;
+addEventListener('wheel',e=>{
+ if(e.target.closest('#panel'))return;
+ e.preventDefault();
+ if(e.target.closest('#panel'))return;
+ const now=Date.now();if(now<lock)return;acc+=e.deltaY;
+ if(acc>60){acc=0;lock=now+900;next()}else if(acc<-60){acc=0;lock=now+900;prev()}
+},{passive:false});
+let ty=null;
+$('stage').addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
+$('stage').addEventListener('touchend',e=>{if(ty===null)return;const d=ty-e.changedTouches[0].clientY;if(d>40)next();else if(d<-40)prev();else hold();ty=null});
+intro.addEventListener('click',next);
+$('vwrap').addEventListener('click',()=>{B.classList.contains('at')?next():hold()});
+$('fsimg').addEventListener('click',()=>pic(gi+1));$('fsback').addEventListener('click',grid0);
+$('cont').addEventListener('click',next);
+$('again').addEventListener('click',restart);
+function toggle(){v.muted=!v.muted;snd.textContent=v.muted?'Sound off':'Sound on'}
+snd.addEventListener('click',toggle);
+}
+</script>
+</body>
+</html>

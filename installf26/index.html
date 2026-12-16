@@ -128,22 +128,23 @@ body.at #bar{width:52vw}
 const S=[
  {t:0},
  {t:5.97,h:'Porcelain pallet, leaning',p:'The pallet from midterm, now leaning against the wall.',g:[39,19,7,8]},
- {t:9.53,h:'Three slats, glazed porcelain',p:'Loose slats, hung apart from any pallet.',g:[21,16,22,23,24,17]},
- {t:19.6,h:'Porcelain pallet, varied glazes',p:'The slats warped in the fire. The two bricks on it are porcelain too.',g:[34,18,4,5,6,14]},
- {t:22.7,h:'Porcelain pallet, details',p:'Each brick sits where a slat dipped.',g:[13,12,25,45,46,47]},
- {t:27.3,h:'Porcelain pallet at the window',p:'Brick buildings outside, porcelain bricks inside.',g:[33,43,40]},
- {t:32.33,h:'Wall panel, glazed porcelain',p:'A pallet hung like a picture, above a real wooden one.',g:[15,44,38,37,9,20]},
- {t:36.13,h:'Cast bricks, copper glaze, on a wooden pallet',p:'Oxidized green, with a flash of red where reduction caught it.',g:[10,26,35,36,11,48,27,29]},
- {t:41.97,h:'The room',p:'The collapse by the entrance, and the room from each corner.',g:[3,1,31,41,42,32]},
+ {t:8.67,h:'Three slats, glazed porcelain',p:'Loose slats, hung apart from any pallet.',g:[21,16,22,23,24,17]},
+ {t:19.83,h:'Porcelain pallet, varied glazes',p:'The slats warped in the fire. The two bricks on it are porcelain too.',g:[34,18,4,5,6,14]},
+ {t:22.53,h:'Porcelain pallet, details',p:'Each brick sits where a slat dipped.',g:[13,12,25,45,46,47]},
+ {t:27.23,h:'Porcelain pallet at the window',p:'Brick buildings outside, porcelain bricks inside.',g:[33,43,40]},
+ {t:31.67,h:'Wall panel, glazed porcelain',p:'A pallet hung like a picture, above a real wooden one.',g:[15,44,38,37,9,20]},
+ {t:36.17,h:'Cast bricks, copper glaze, on a wooden pallet',p:'Oxidized green, with a flash of red where reduction caught it.',g:[10,26,35,36,11,48,27,29]},
+ {t:42.0,h:'The room',p:'The collapse by the entrance, and the room from each corner.',g:[3,1,31,41,42,32]},
  {t:44.9,end:true}
 ];
 const $=id=>document.getElementById(id);
 const v=$('v'),amb=$('amb'),ctx=amb.getContext('2d'),intro=$('intro'),end=$('end'),fill=$('fill'),track=$('track'),snd=$('snd');
 const pt=$('pt'),ps=$('ps'),where=$('where');
+const DUR=45;
 const F=[[0,.55],[2.5,.68],[4,.6],[5.97,.68],[7.5,.62],[9,.36],[15,.36],[17,.64],[19.6,.6],[22.7,.62],[26,.55],[27.3,.5],[30.5,.56],[32.33,.27],[34.2,.5],[36.13,.58],[39,.56],[41,.72],[41.97,.72],[44.9,.6]];
 const B=document.body,stops=S.filter(s=>s.h);
 let i=0,target=null,walking=false,held=false,gi=0;
-const dots=stops.map(s=>{const d=document.createElement('div');d.className='dot';d.style.left=(s.t/45*100)+'%';track.appendChild(d);return d});
+const dots=stops.map(s=>{const d=document.createElement('div');d.className='dot';d.style.left=(s.t/DUR*100)+'%';track.appendChild(d);return d});
 function marks(){dots.forEach((d,k)=>d.classList.toggle('past',stops[k].t<=S[i].t))}
 function pre(s){if(s&&s.g)s.g.forEach(n=>{const im=new Image();im.src='g/'+n+'.jpg'})}
 pre(S[1]);
@@ -195,7 +196,7 @@ function prev(){
 function restart(){end.classList.remove('show');i=0;v.currentTime=0;marks();next()}
 function loop(){
  if(target!==null&&!held&&(v.currentTime>=target-0.04||v.ended))arrive();
- fill.style.width=(v.currentTime/45*100)+'%';
+ fill.style.width=(v.currentTime/DUR*100)+'%';
  const ft=v.currentTime;let a=F[0],b=F[F.length-1];for(let k=0;k<F.length-1;k++)if(ft>=F[k][0]&&ft<=F[k+1][0]){a=F[k];b=F[k+1];break}
  let u=b[0]>a[0]?(ft-a[0])/(b[0]-a[0]):0;u=Math.min(1,Math.max(0,u));u=u*u*(3-2*u);
  const fy=a[1]+(b[1]-a[1])*u;v.style.objectPosition='50% '+(fy*100).toFixed(2)+'%';
