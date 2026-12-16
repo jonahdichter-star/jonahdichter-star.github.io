@@ -175,7 +175,7 @@ function go(){const p=v.play();if(p)p.catch(()=>{walking=false})}
 function next(){
  if(!intro.classList.contains('gone')){intro.classList.add('gone');amb.classList.add('on')}
  if(held){held=false;B.classList.remove('held');go();return}
- if(walking)return;
+ if(walking){arrive();return}
  if(i>=S.length-1)return;
  i++;walking=true;target=S[i].t;
  const was=B.classList.contains('at');close();
