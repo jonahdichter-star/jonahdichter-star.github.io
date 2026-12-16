@@ -103,7 +103,7 @@ body.at #bar{width:52vw}
 #hint{font-size:13px;color:var(--pmuted);white-space:nowrap}
 #snd{padding:6px 14px;min-height:36px;font-size:13px;color:var(--pink);border-color:var(--hair)}
 @media (max-aspect-ratio:1/1){
- #vwrap{width:100vw;aspect-ratio:auto}
+ #vwrap{width:100vw;aspect-ratio:auto;-webkit-mask-image:none;mask-image:none}
  body.at #vwrap{transform:none}
  #panel{top:auto;bottom:0;height:62vh;width:100vw;transform:translateY(102%);padding:18px}
  body.at #bar{width:100vw;opacity:0}
@@ -213,16 +213,19 @@ function lay(f){const n=Math.round(f*bricks.length);bricks.forEach((d,k)=>d.clas
  requestAnimationFrame(tick)})();
 function ready(){loaded=true}
 (async()=>{
+ const fake=()=>{let k=0;return setInterval(()=>{k=Math.min(k+.03,.92);dl=k},150)};
+ const viaSrc=()=>{const t=fake();const on=()=>{clearInterval(t);ready()};v.preload='auto';v.src='walkthrough.mp4';v.load();
+  v.addEventListener('loadedmetadata',on,{once:true});v.addEventListener('error',on,{once:true});setTimeout(on,9000)};
+ if(matchMedia('(pointer:coarse)').matches){viaSrc();return}
  try{
   const r=await fetch('walkthrough.mp4');const total=+r.headers.get('Content-Length')||0;
   if(!r.body||!total)throw 0;
   const rd=r.body.getReader(),parts=[];let got=0;
   for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;dl=got/total*.98;lp.textContent='Loading the room · '+Math.round(got/total*100)+'%'}
-  v.src=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}));
- }catch(e){v.src='walkthrough.mp4';let k=0;const t=setInterval(()=>{k=Math.min(k+.04,.9);dl=k;if(v.readyState>=3){clearInterval(t)}},150)}
- if(v.readyState>=3)ready();else v.addEventListener('canplaythrough',ready,{once:true});
- setTimeout(()=>{if(!$('load').classList.contains('done'))ready()},20000);
+  v.src=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}));ready();
+ }catch(e){viaSrc()}
 })();
+setTimeout(()=>ready(),25000);
 addEventListener('keydown',e=>{
  const k=e.key,at=B.classList.contains('at');
  if(k===' '){e.preventDefault();at?next():hold()}
