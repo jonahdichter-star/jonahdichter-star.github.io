@@ -68,9 +68,9 @@ body.at #panel{transform:none}
 #load.done{opacity:0;pointer-events:none}
 #wall{display:flex;flex-direction:column-reverse;gap:5px}
 .row{display:flex;gap:5px}
-.bk{width:64px;height:24px;border-radius:2px;background:#9c4a36;opacity:0;transform:translateY(-14px);transition:opacity .35s,transform .45s cubic-bezier(.22,1,.36,1)}
+.bk{width:96px;height:36px;border-radius:2px;background:#9c4a36 center/cover;box-shadow:0 1px 2px rgba(0,0,0,.18);opacity:0;transform:translateY(-14px);transition:opacity .35s,transform .45s cubic-bezier(.22,1,.36,1)}
 .bk.in{opacity:1;transform:none}
-.row.off .bk:first-child,.row.off .bk:last-child{width:29px}
+.row.off .bk:first-child,.row.off .bk:last-child{width:45.5px}
 #lp{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--pmuted);font-variant-numeric:tabular-nums}
 </style>
 <div id="load"><div id="wall"></div><p id="lp">Loading the room</p></div>
@@ -198,8 +198,8 @@ function loop(){
  requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-const wall=$('wall'),lp=$('lp'),bricks=[];
-[0,1,2,3].forEach(r=>{const row=document.createElement('div');row.className='row'+(r%2?' off':'');const n=r%2?5:4;for(let k=0;k<n;k++){const d=document.createElement('div');d.className='bk';row.appendChild(d);bricks.push(d)}wall.appendChild(row)});
+const wall=$('wall'),lp=$('lp'),bricks=[],BK=[3,10,20,7,13,1,19,9,4,14,21,2,16,8,11,22,12,6];
+[0,1,2,3].forEach(r=>{const row=document.createElement('div');row.className='row'+(r%2?' off':'');const n=r%2?5:4;for(let k=0;k<n;k++){const d=document.createElement('div');d.className='bk';d.style.backgroundImage='url(bk/'+BK[bricks.length%BK.length]+'.jpg)';row.appendChild(d);bricks.push(d)}wall.appendChild(row)});
 function lay(f){const n=Math.round(f*bricks.length);bricks.forEach((d,k)=>d.classList.toggle('in',k<n))}
 function ready(){lay(1);lp.textContent='Ready';setTimeout(()=>$('load').classList.add('done'),500)}
 (async()=>{
