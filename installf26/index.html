@@ -73,6 +73,11 @@ body.at #panel{transform:none}
 .row.off .bk:first-child,.row.off .bk:last-child{width:45.5px}
 #lp{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--pmuted);font-variant-numeric:tabular-nums}
 </style>
+<style>
+#home{position:fixed;top:20px;left:24px;z-index:40;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--pink);text-decoration:none;border:1px solid var(--hair);background:rgba(242,240,235,.85);padding:7px 12px}
+#home:hover,#home:focus-visible{border-color:var(--cobalt);color:var(--cobalt);outline:none}
+</style>
+<a id="home" href="/">← Jonah Dichter</a>
 <div id="load"><div id="wall"></div><p id="lp">Loading the room</p></div>
 <style>
 #intro{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 8vw;background:linear-gradient(90deg,rgba(18,17,16,.93) 0%,rgba(18,17,16,.72) 45%,rgba(18,17,16,.1) 100%);transition:opacity 900ms;cursor:pointer}
@@ -201,15 +206,20 @@ requestAnimationFrame(loop);
 const wall=$('wall'),lp=$('lp'),bricks=[],BK=[3,10,20,7,13,1,19,9,4,14,21,2,16,8,11,22,12,6];
 [0,1,2,3].forEach(r=>{const row=document.createElement('div');row.className='row'+(r%2?' off':'');const n=r%2?5:4;for(let k=0;k<n;k++){const d=document.createElement('div');d.className='bk';d.style.backgroundImage='url(bk/'+BK[bricks.length%BK.length]+'.jpg)';row.appendChild(d);bricks.push(d)}wall.appendChild(row)});
 function lay(f){const n=Math.round(f*bricks.length);bricks.forEach((d,k)=>d.classList.toggle('in',k<n))}
-function ready(){lay(1);lp.textContent='Ready';setTimeout(()=>$('load').classList.add('done'),500)}
+const T0=performance.now();let dl=0,loaded=false,shown=0;
+function lay(f){const n=Math.round(f*bricks.length);bricks.forEach((d,k)=>d.classList.toggle('in',k<n))}
+(function tick(){const t=Math.min(1,(performance.now()-T0)/5000);const f=Math.min(loaded?1:dl,t);lay(f);
+ if(f>=1&&loaded){lp.textContent='Ready';setTimeout(()=>$('load').classList.add('done'),600);return}
+ requestAnimationFrame(tick)})();
+function ready(){loaded=true}
 (async()=>{
  try{
   const r=await fetch('walkthrough.mp4');const total=+r.headers.get('Content-Length')||0;
   if(!r.body||!total)throw 0;
   const rd=r.body.getReader(),parts=[];let got=0;
-  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;lay(got/total*.98);lp.textContent='Loading the room · '+Math.round(got/total*100)+'%'}
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;dl=got/total*.98;lp.textContent='Loading the room · '+Math.round(got/total*100)+'%'}
   v.src=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}));
- }catch(e){v.src='walkthrough.mp4';let k=0;const t=setInterval(()=>{k=Math.min(k+.04,.9);lay(k);if(v.readyState>=3){clearInterval(t)}},150)}
+ }catch(e){v.src='walkthrough.mp4';let k=0;const t=setInterval(()=>{k=Math.min(k+.04,.9);dl=k;if(v.readyState>=3){clearInterval(t)}},150)}
  if(v.readyState>=3)ready();else v.addEventListener('canplaythrough',ready,{once:true});
  setTimeout(()=>{if(!$('load').classList.contains('done'))ready()},20000);
 })();
